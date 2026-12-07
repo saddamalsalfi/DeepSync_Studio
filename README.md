@@ -25,6 +25,7 @@
 - [Known Limitations](#known-limitations)
 - [Troubleshooting](#troubleshooting)
 - [Version Information](#version-information)
+- [Author & Academic Supervision](#author--academic-supervision)
 - [Ethical Use & Disclaimer](#ethical-use--disclaimer)
 - [Contributing & Security](#contributing--security)
 - [Acknowledgments & References](#acknowledgments--references)
@@ -254,6 +255,22 @@ python tests/test_acceptance_e2e.py
 
 - **Current Version:** `1.0.0` (defined in `app.py`)
 - **Changelog:** See [CHANGELOG.md](./CHANGELOG.md)
+- **Citation:** See [CITATION.cff](./CITATION.cff)
+
+---
+
+## Author & Academic Supervision
+
+**Developer & Corresponding Author:**
+- **Saddam Al-Slfi**¹,²\*
+  - **Email:** [saddamalsalfi@qau.edu.ye](mailto:saddamalsalfi@qau.edu.ye)
+  - **ORCID:** [0000-0002-4006-0193](https://orcid.org/0000-0002-4006-0193)
+  - ¹ Master's Student in Computer Science and Artificial Intelligence, Faculty of Computer and Information Technology, Sana'a University, Sana'a, Yemen.
+  - ² Computer and Information Technology Development Unit, Queen Arwa University, Sana'a, Yemen.
+
+**Academic Course & Supervision:**
+- **Course:** *Algorithm & Complexity for AI Systems*
+- **Supervisor:** **Prof. Abdulmajid Ahmed Al-Khalidi** — Course Instructor (*Algorithm & Complexity for AI Systems*) and Research Supervisor, Faculty of Computer and Information Technology, Sana'a University, Sana'a, Yemen.
 
 ---
 

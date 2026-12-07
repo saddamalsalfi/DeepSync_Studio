@@ -1,0 +1,37 @@
+cff-version: 1.2.0
+message: "If you use DeepSync Studio in your research or project, please cite it using the metadata below."
+title: "DeepSync Studio: Local Bilingual Deepfake Talking-Head & Voice-Cloning System"
+version: "1.0.0"
+date-released: "2026-12-08"
+license: "MIT"
+repository-code: "https://github.com/saddamalsalfi/DeepSync_Studio"
+url: "https://github.com/saddamalsalfi/DeepSync_Studio"
+type: software
+abstract: >-
+  DeepSync Studio is a local-first, bilingual (Arabic and English) deepfake
+  talking-head and zero-shot voice-cloning web application built with FastAPI,
+  OpenCV YuNet, 478-point facial landmarks, Chatterbox Multilingual TTS, and
+  Wav2Lip-GAN (ONNX). Submitted for the Algorithm & Complexity for AI Systems
+  course under the supervision of Prof. Abdulmajid Ahmed Al-Khalidi at Sana'a
+  University.
+keywords:
+  - deepfake
+  - talking-head
+  - lip-sync
+  - voice-cloning
+  - arabic-tts
+  - multilingual-tts
+  - wav2lip
+  - chatterbox
+  - fastapi
+authors:
+  - family-names: "Al-Slfi"
+    given-names: "Saddam"
+    email: "saddamalsalfi@qau.edu.ye"
+    orcid: "https://orcid.org/0000-0002-4006-0193"
+    affiliation: "Faculty of Computer and Information Technology, Sana'a University, Sana'a, Yemen; Computer and Information Technology Development Unit, Queen Arwa University, Sana'a, Yemen"
+contact:
+  - family-names: "Al-Slfi"
+    given-names: "Saddam"
+    email: "saddamalsalfi@qau.edu.ye"
+    orcid: "https://orcid.org/0000-0002-4006-0193"

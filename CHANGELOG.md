@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Bilingual English and Arabic UI switcher (`RTL`/`LTR`) with persistent preference and refreshed studio visual identity.
-- Comprehensive English (`README.md`) and Arabic (`README-AR.md`) documentation, `LICENSE`, `CONTRIBUTING.md`, `SECURITY.md`, `.env.example`, `.gitignore`, `.gitattributes`, and GitHub Actions CI workflow.
+- Comprehensive English (`README.md`) and Arabic (`README-AR.md`) documentation, `CITATION.cff`, `LICENSE`, `CONTRIBUTING.md`, `SECURITY.md`, `.env.example`, `.gitignore`, `.gitattributes`, and GitHub Actions CI workflow.
 - Local `Models/` directory storage for YuNet, 478-landmark ONNX, Wav2Lip-GAN ONNX, and Chatterbox Multilingual TTS weights.
 
 ### Fixed
