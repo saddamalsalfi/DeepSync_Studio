@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import contextlib
+import io
 import os
+import sys
 import threading
 from pathlib import Path
 from typing import Any
@@ -142,15 +145,26 @@ class MultilingualTTSEngine:
         cfg_weight = 0.38 if cross_lingual else 0.50
 
         with self._lock:
-            wav_tensor = self._model.generate(
-                text=text,
-                language_id=lang,
-                audio_prompt_path=str(reference_wav_path),
-                exaggeration=0.50,
-                cfg_weight=cfg_weight,
-                temperature=0.75,
-                repetition_penalty=2.0,
-            )
+            # Guard against Windows OSError(22, 'Invalid argument') from tqdm/print when stderr is not a console
+            err_stream = sys.stderr
+            try:
+                if err_stream is None:
+                    raise OSError(22, "Invalid stream")
+                err_stream.flush()
+                redirect_ctx = contextlib.nullcontext()
+            except OSError:
+                redirect_ctx = contextlib.redirect_stderr(io.StringIO())
+
+            with redirect_ctx:
+                wav_tensor = self._model.generate(
+                    text=text,
+                    language_id=lang,
+                    audio_prompt_path=str(reference_wav_path),
+                    exaggeration=0.50,
+                    cfg_weight=cfg_weight,
+                    temperature=0.75,
+                    repetition_penalty=2.0,
+                )
             sr = int(self._model.sr)
 
         audio = wav_tensor.squeeze().detach().cpu().numpy().astype(np.float32)

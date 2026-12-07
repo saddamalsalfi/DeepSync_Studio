@@ -662,14 +662,24 @@ class Wav2LipOnnxEngine:
                     final_u8 = np.clip(final_bgr_f, 0.0, 255.0).astype(np.uint8)
 
                     assert proc.stdin is not None
-                    proc.stdin.write(final_u8.tobytes())
+                    try:
+                        proc.stdin.write(final_u8.tobytes())
+                    except (BrokenPipeError, OSError) as pipe_exc:
+                        stderr_bytes = proc.stderr.read() if proc.stderr else b""
+                        err_txt = stderr_bytes.decode("utf-8", errors="ignore")[-400:].strip()
+                        raise RuntimeError(
+                            f"فشل تمرير الإطارات إلى FFmpeg: {err_txt or pipe_exc}"
+                        ) from pipe_exc
 
                 if progress_cb is not None:
                     pct = 55 + int(40 * (end / num_frames))
                     progress_cb(pct, f"جارٍ مزامنة الشفاه وتحريك الملامح... ({end}/{num_frames} إطار)")
 
             assert proc.stdin is not None
-            proc.stdin.close()
+            try:
+                proc.stdin.close()
+            except (BrokenPipeError, OSError):
+                pass
             stderr_bytes = proc.stderr.read() if proc.stderr else b""
             ret = proc.wait(timeout=120)
             if ret != 0 or not output_mp4_path.exists():
