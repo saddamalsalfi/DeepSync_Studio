@@ -15,7 +15,14 @@ import numpy as np
 import soundfile as sf
 import torch
 
-from config import LANGUAGE_ARABIC_NAMES, PRIMARY_LANGUAGES, TTS_RECOMMENDED_MAX_SEC, TTS_RECOMMENDED_MIN_SEC
+from config import (
+    CHATTERBOX_MODEL_DIR,
+    CHATTERBOX_REQUIRED_FILES,
+    LANGUAGE_ARABIC_NAMES,
+    PRIMARY_LANGUAGES,
+    TTS_RECOMMENDED_MAX_SEC,
+    TTS_RECOMMENDED_MIN_SEC,
+)
 
 
 def _select_torch_device() -> str:
@@ -92,8 +99,23 @@ class MultilingualTTSEngine:
             if getattr(perth, "PerthImplicitWatermarker", None) is None:
                 perth.PerthImplicitWatermarker = perth.DummyWatermarker
 
-            from chatterbox.mtl_tts import ChatterboxMultilingualTTS
-            self._model = ChatterboxMultilingualTTS.from_pretrained(device=self._device)
+            from chatterbox.mtl_tts import REPO_ID, ChatterboxMultilingualTTS
+
+            CHATTERBOX_MODEL_DIR.mkdir(parents=True, exist_ok=True)
+            missing = [f for f in CHATTERBOX_REQUIRED_FILES if not (CHATTERBOX_MODEL_DIR / f).exists()]
+            if missing:
+                from huggingface_hub import snapshot_download
+
+                snapshot_download(
+                    repo_id=REPO_ID,
+                    repo_type="model",
+                    revision="main",
+                    allow_patterns=list(CHATTERBOX_REQUIRED_FILES),
+                    local_dir=str(CHATTERBOX_MODEL_DIR),
+                    token=os.getenv("HF_TOKEN"),
+                )
+
+            self._model = ChatterboxMultilingualTTS.from_local(CHATTERBOX_MODEL_DIR, self._device)
 
     def synthesize(
         self,

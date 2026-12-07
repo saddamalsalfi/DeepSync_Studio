@@ -107,7 +107,7 @@ uvicorn app:app --host 127.0.0.1 --port 8000
 Then open your browser at:
 `http://127.0.0.1:8000`
 
-> **First-Run Model Download:** On the first run only, required model weights (`face_detection_yunet_2023mar.onnx`, `face_landmarks.onnx`, `wav2lip_gan.onnx`, and `Chatterbox Multilingual TTS`) are automatically downloaded and cached under `~/.cache/talkface_models` and `~/.cache/huggingface`. Afterward, the system operates fully offline/locally.
+> **First-Run Model Download:** On the first run only, any missing model weights (`face_detection_yunet_2023mar.onnx`, `face_landmarks.onnx`, `wav2lip_gan.onnx`, and `Chatterbox Multilingual TTS` under `Models/chatterbox/`) are automatically downloaded and stored locally inside the project's `Models/` directory. Afterward, the system operates fully offline/locally.
 
 ---
 
@@ -117,7 +117,7 @@ Then open your browser at:
 |---|---|---|
 | `PORT` | `8000` | HTTP server port when running `python app.py` |
 | `TALKFACE_DEVICE` | Auto (`cpu` / `cuda`) | Force compute device (`cpu` or `cuda`) |
-| `TALKFACE_MODELS_DIR` | `~/.cache/talkface_models` | Directory for cached ONNX vision/lip-sync weights |
+| `TALKFACE_MODELS_DIR` | `./Models` | Directory for local AI model weights (`ONNX` & `Chatterbox`) |
 | `TALKFACE_SESSIONS_DIR` | `<temp>/talkface_sessions` | Directory for ephemeral session files |
 | `HF_HUB_DISABLE_XET` | `1` | Disables Hugging Face Xet transport on Windows to prevent download stalls |
 

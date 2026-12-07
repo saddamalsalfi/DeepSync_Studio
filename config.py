@@ -12,11 +12,22 @@ os.environ.setdefault("HF_HUB_DISABLE_XET", "1")
 BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / "static"
 
-# Store downloaded models and session temp files on the user's cache/temp drive
-# (keeps the project workspace clean and avoids filling smaller project drives).
+# Store downloaded models inside the project's local Models/ folder by default
+# (override with TALKFACE_MODELS_DIR if needed), while keeping ephemeral session files in temp.
 MODELS_CACHE_DIR = Path(
-    os.getenv("TALKFACE_MODELS_DIR", Path.home() / ".cache" / "talkface_models")
+    os.getenv("TALKFACE_MODELS_DIR", BASE_DIR / "Models")
 )
+CHATTERBOX_MODEL_DIR = MODELS_CACHE_DIR / "chatterbox"
+CHATTERBOX_REQUIRED_FILES = (
+    "ve.pt",
+    "t3_mtl23ls_v2.safetensors",
+    "s3gen.pt",
+    "grapheme_mtl_merged_expanded_v1.json",
+    "conds.pt",
+    "Cangjie5_TC.json",
+)
+os.environ.setdefault("HF_HOME", str(MODELS_CACHE_DIR / "huggingface"))
+
 SESSIONS_ROOT_DIR = Path(
     os.getenv("TALKFACE_SESSIONS_DIR", Path(tempfile.gettempdir()) / "talkface_sessions")
 )
