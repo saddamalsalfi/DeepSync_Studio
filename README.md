@@ -2,7 +2,33 @@
 
 > **Language:** English | [العربية (README-AR.md)](./README-AR.md)
 
+![Version](https://img.shields.io/badge/version-1.0.0-blue)
+![Python](https://img.shields.io/badge/python-3.10%20--%203.12-3776AB)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.115%2B-009688)
+![License](https://img.shields.io/badge/license-MIT-green)
+
 **DeepSync Studio** is a local-first, bilingual (**Arabic & English**) web application that synthesizes realistic talking-head videos from a **single portrait photo**, a **short reference voice sample** (file upload or live microphone recording), and **text input** in Arabic or English. It clones the speaker's voice, synchronizes lip movements with natural facial motion, and exports a watermarked `MP4` video — running **100% locally** on your machine without sending any media to external servers.
+
+---
+
+## Table of Contents
+
+- [Key Features](#key-features)
+- [System Architecture](#system-architecture)
+- [Technology Stack](#technology-stack)
+- [Project Structure](#project-structure)
+- [System Requirements](#system-requirements)
+- [Installation & Running](#installation--running)
+- [Configuration](#configuration)
+- [API Documentation](#api-documentation)
+- [Testing](#testing)
+- [Known Limitations](#known-limitations)
+- [Troubleshooting](#troubleshooting)
+- [Version Information](#version-information)
+- [Ethical Use & Disclaimer](#ethical-use--disclaimer)
+- [Contributing & Security](#contributing--security)
+- [Acknowledgments & References](#acknowledgments--references)
+- [License](#license)
 
 ---
 
@@ -26,38 +52,82 @@
   - Optional natural eye blinks and subtle head motion synced to speech energy (can be toggled off for a static head/background).
   - Soft facial blending mask that preserves upper-face identity and background sharpness.
 - **Privacy-First & Responsible AI:**
-  - Ephemeral session storage with automatic cleanup on session end, tab close (`pagehide` beacon), or TTL expiration.
+  - Ephemeral session storage with automatic cleanup on session end, tab close (`pagehide` beacon), or TTL expiration (`3600s`).
   - Mandatory user consent confirmation before generation.
   - Built-in corner watermark (`مولّد بالذكاء الاصطناعي • AI Generated`) on every exported `MP4`.
 
 ---
 
-## How It Works (Architecture & Pipeline)
+## System Architecture
 
-```text
-[Portrait Image] ──► Face & Mouth Validator (YuNet + 478 Landmarks) ──► Studio Framing & Tilt Leveling
-                                                                                  │
-[Voice Sample]   ──► Audio Validator (RMS, SNR, Clipping, Resample) ──► Speaker Reference (WAV)
-                                                                                  │
-[Arabic/EN Text] ──► Text Processor (Lang Detect + Number/Symbol Norm) ──► Chatterbox TTS (24kHz / 16kHz)
-                                                                                  │
-                                                                                  ▼
-                  [Watermarked MP4 (H.264 + AAC)] ◄── Wav2Lip-GAN ONNX + Natural Motion + Soft Mask
+```mermaid
+flowchart LR
+    A[Portrait Image] --> B[Face & Mouth Validator<br/>YuNet + 478 Landmarks]
+    B --> C[Studio Framing & Tilt Leveling]
+    D[Voice Sample / Mic] --> E[Audio Validator<br/>FFmpeg + RMS/SNR/Clipping]
+    E --> F[Clean Reference WAV]
+    G[Arabic / English Text] --> H[Text Processor<br/>Lang Detect + Normalization]
+    H --> I[Chatterbox Multilingual TTS<br/>24kHz & 16kHz Audio]
+    F --> I
+    C --> J[Wav2Lip-GAN ONNX<br/>Canonical Alignment + Speech Gate + Motion]
+    I --> J
+    J --> K[Watermarked MP4<br/>H.264 + AAC]
 ```
 
-### Project Structure
+---
 
-| Path | Responsibility |
+## Technology Stack
+
+| Layer | Technologies |
 |---|---|
-| `app.py` | FastAPI server, session lifecycle, background job runner, and REST API endpoints |
-| `config.py` | Model URLs/repos, framing presets, validation thresholds, and runtime environment settings |
-| `services/face_validator.py` | YuNet face detection, 478-landmark mouth occlusion check, and studio portrait framing |
-| `services/audio_validator.py` | FFmpeg decoding, silence/SNR/clipping checks, and clean WAV preparation |
-| `services/text_processor.py` | Arabic/English language detection and Arabic number/percentage/punctuation normalization |
-| `services/tts_engine.py` | Chatterbox Multilingual TTS wrapper with cross-lingual voice cloning |
-| `services/lipsync_engine.py` | Wav2Lip-GAN ONNX inference, speech gate, eye blinks/head motion, AI watermark, and MP4 encoding |
-| `static/` | Bilingual frontend (`index.html`, `styles.css`, `app.js`) with zero external build dependencies |
-| `tests/` | Unit, API, lip-sync smoke, and end-to-end acceptance tests |
+| **Backend** | `FastAPI`, `Uvicorn`, `Pydantic`, Python `3.10–3.12` |
+| **Frontend** | Vanilla `HTML5`, `CSS3`, `JavaScript` (no external build tools required) |
+| **Vision & Framing** | `OpenCV` (`YuNet` `face_detection_yunet_2023mar.onnx`), `onnxruntime` (`face_landmarks.onnx` 478-point mesh) |
+| **Voice Cloning (TTS)** | `Chatterbox Multilingual TTS` (`ResembleAI/chatterbox`), `PyTorch`, `librosa`, `soundfile`, `num2words` |
+| **Lip-Sync & Video** | `Wav2Lip-GAN (ONNX)`, `imageio-ffmpeg` (`H.264` + `AAC`), `Pillow`, `arabic-reshaper`, `python-bidi` |
+
+---
+
+## Project Structure
+
+```text
+Projects/
+├── .github/
+│   └── workflows/
+│       └── ci.yml                  # Automated API & module tests on push/PR
+├── Models/                         # Local AI weights (gitignored; auto-downloaded if missing)
+│   ├── face_detection_yunet_2023mar.onnx
+│   ├── face_landmarks.onnx
+│   ├── wav2lip_gan.onnx
+│   └── chatterbox/
+├── services/
+│   ├── __init__.py
+│   ├── audio_validator.py          # FFmpeg decoding, silence/SNR/clipping checks, WAV prep
+│   ├── face_validator.py           # YuNet detection, 478-landmark mouth check, framing
+│   ├── lipsync_engine.py           # Wav2Lip-GAN ONNX inference, motion, watermark, MP4 export
+│   ├── text_processor.py           # AR/EN language detection & Arabic text normalization
+│   └── tts_engine.py               # Chatterbox Multilingual TTS wrapper
+├── static/
+│   ├── app.js                      # Bilingual UI logic (AR/EN), recorder, job polling
+│   ├── index.html                  # Single-page studio interface
+│   └── styles.css                  # Responsive RTL/LTR studio styling
+├── tests/
+│   ├── test_acceptance_e2e.py      # End-to-end AR + cross-lingual EN generation test
+│   ├── test_api_and_modules.py     # Unit & FastAPI endpoint tests
+│   └── test_lipsync_smoke.py       # Face validation & Wav2Lip smoke test
+├── .env.example                    # Environment variable template
+├── .gitattributes                  # Line-ending normalization
+├── .gitignore                      # Excludes venvs, caches, Models/, media outputs
+├── app.py                          # FastAPI application & session/job manager (v1.0.0)
+├── CHANGELOG.md                    # Release and change history
+├── config.py                       # Paths, model repos, framing presets, thresholds
+├── CONTRIBUTING.md                 # Contribution & testing guide
+├── LICENSE                         # MIT License
+├── README.md                       # English documentation
+├── README-AR.md                    # Arabic documentation
+├── requirements.txt                # Python dependencies
+└── SECURITY.md                     # Security & privacy policy
+```
 
 ---
 
@@ -104,14 +174,15 @@ Or via `uvicorn`:
 uvicorn app:app --host 127.0.0.1 --port 8000
 ```
 
-Then open your browser at:
-`http://127.0.0.1:8000`
+Then open your browser at `http://127.0.0.1:8000`.
 
 > **First-Run Model Download:** On the first run only, any missing model weights (`face_detection_yunet_2023mar.onnx`, `face_landmarks.onnx`, `wav2lip_gan.onnx`, and `Chatterbox Multilingual TTS` under `Models/chatterbox/`) are automatically downloaded and stored locally inside the project's `Models/` directory. Afterward, the system operates fully offline/locally.
 
 ---
 
-## Environment Variables
+## Configuration
+
+Copy `.env.example` if you want to customize runtime settings via environment variables:
 
 | Variable | Default | Description |
 |---|---|---|
@@ -120,22 +191,27 @@ Then open your browser at:
 | `TALKFACE_MODELS_DIR` | `./Models` | Directory for local AI model weights (`ONNX` & `Chatterbox`) |
 | `TALKFACE_SESSIONS_DIR` | `<temp>/talkface_sessions` | Directory for ephemeral session files |
 | `HF_HUB_DISABLE_XET` | `1` | Disables Hugging Face Xet transport on Windows to prevent download stalls |
+| `HF_TOKEN` | *(unset)* | Optional Hugging Face token for faster/authenticated model downloads |
 
 ---
 
-## API Overview
+## API Documentation
 
-- `GET /` — Serves the bilingual web studio UI
-- `GET /api/capabilities` — Returns TTS model info, compute device, supported languages, and framing presets
-- `POST /api/session` — Creates an ephemeral session
-- `POST /api/session/{session_id}/image` — Validates face/mouth and applies studio framing
-- `POST /api/session/{session_id}/reframe` — Re-applies framing preset on the uploaded image
-- `POST /api/session/{session_id}/audio` — Validates and normalizes reference voice audio
-- `POST /api/detect-language` — Detects Arabic/English script language and direction
-- `POST /api/session/{session_id}/generate` — Starts async TTS + lip-sync MP4 generation job
-- `GET /api/jobs/{job_id}` — Polls job progress and status
-- `GET /api/jobs/{job_id}/video` — Streams or downloads the generated `MP4`
-- `POST /api/session/{session_id}/cleanup` — Deletes all temporary session artifacts
+| Method & Endpoint | Request | Success Response | Error Codes |
+|---|---|---|---|
+| `GET /` | — | `200 OK` (`text/html`) | — |
+| `GET /api/capabilities` | — | `200 OK` JSON (model, device, languages, framing presets) | — |
+| `POST /api/session` | — | `200 OK` `{"session_id": "..."}` | — |
+| `POST /api/session/{session_id}/image` | Multipart `file`, `framing_mode` | `200 OK` validation & `preview_url` | `400`, `404` |
+| `POST /api/session/{session_id}/reframe` | JSON `{"framing_mode": "..."}` | `200 OK` updated `preview_url` | `400`, `404` |
+| `GET /api/session/{session_id}/image-preview` | — | `200 OK` (`image/png`) | `404` |
+| `POST /api/session/{session_id}/audio` | Multipart `file` | `200 OK` audio quality & duration | `400`, `404` |
+| `GET /api/session/{session_id}/audio-preview` | — | `200 OK` (`audio/wav`) | `404` |
+| `POST /api/detect-language` | JSON `{"text": "..."}` | `200 OK` `detected_language`, `dir`, `confidence` | `422` |
+| `POST /api/session/{session_id}/generate` | JSON `text`, `language`, `consent_confirmed`, `sample_language`, `natural_motion` | `200 OK` `{"job_id": "...", "status": "queued"}` | `400`, `404` |
+| `GET /api/jobs/{job_id}` | — | `200 OK` status, progress, `video_url` | `404` |
+| `GET /api/jobs/{job_id}/video` | Optional `?download=1` | `200 OK` (`video/mp4`) | `404` |
+| `POST /api/session/{session_id}/cleanup` | — | `200 OK` `{"cleaned": true}` | — |
 
 ---
 
@@ -154,7 +230,30 @@ python tests/test_lipsync_smoke.py
 python tests/test_acceptance_e2e.py
 ```
 
-Verifies face/mouth validation, audio silence rejection, Arabic speech generation (*"مرحبًا بكم، نبدأ اليوم تجربة جديدة"*), and cross-lingual English generation (*"Welcome everyone. Today we begin a new experiment."*) with matching duration and AI watermark.
+> **Note:** `test_lipsync_smoke.py` and `test_acceptance_e2e.py` require downloaded AI models in `Models/` and local test media fixtures. `test_api_and_modules.py` runs self-contained without external media fixtures.
+
+---
+
+## Known Limitations
+
+- **Single-speaker & front-facing:** Designed for one clear front-facing person; profile views, heavy occlusion, or multiple faces are rejected by design.
+- **Active generation languages:** While `Chatterbox Multilingual TTS` supports 23 languages, the v1 UI and text normalizer target **Arabic (`ar`)** and **English (`en`)** (`MAX_TEXT_LENGTH = 800` characters per clip).
+- **CPU synthesis latency:** Without a compatible `>= 6 GB` CUDA GPU, TTS generation runs on CPU and takes longer depending on text length and CPU cores.
+
+---
+
+## Troubleshooting
+
+- **`[Errno 22] Invalid argument` during generation on Windows:** Ensure you are running the latest code (which guards `stderr` for `tqdm` and captures `FFmpeg` pipe errors) and restart `python app.py` after moving or updating `Models/`.
+- **Slow or stalled first-run Hugging Face downloads on Windows:** Keep `HF_HUB_DISABLE_XET=1` (enabled by default in `config.py`).
+- **CUDA Out-of-Memory on 4 GB GPUs:** Set `TALKFACE_DEVICE=cpu` or rely on the automatic `>= 5.5 GB` VRAM check in `services/tts_engine.py`.
+
+---
+
+## Version Information
+
+- **Current Version:** `1.0.0` (defined in `app.py`)
+- **Changelog:** See [CHANGELOG.md](./CHANGELOG.md)
 
 ---
 
@@ -164,7 +263,25 @@ This software is intended for **educational, research, accessibility, and creati
 
 ---
 
+## Contributing & Security
+
+- Contribution guidelines: [CONTRIBUTING.md](./CONTRIBUTING.md)
+- Privacy & vulnerability reporting: [SECURITY.md](./SECURITY.md)
+
+---
+
+## Acknowledgments & References
+
+- [Chatterbox Multilingual TTS](https://github.com/resemble-ai/chatterbox) (Resemble AI, MIT License)
+- [Wav2Lip-GAN ONNX](https://huggingface.co/bluefoxcreation/Wav2lip-Onnx)
+- [OpenCV YuNet Face Detector](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet)
+- [Face Landmarks ONNX](https://huggingface.co/naklitechie/face-landmarks-onnx)
+- [FastAPI](https://fastapi.tiangolo.com/) & [imageio-ffmpeg](https://github.com/imageio/imageio-ffmpeg)
+
+---
+
 ## License
 
 Licensed under the [MIT License](./LICENSE).
+
 
