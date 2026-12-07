@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نُطق ستوديو | نظام توليد فيديو ناطق بالذكاء الاصطناعي</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="bg-orb bg-orb-1" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb-2" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Top Studio Navigation Bar -->
+    <nav class="studio-topbar" aria-label="التنقل وإعدادات اللغة">
+      <div class="brand-lockup">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="40" height="40" rx="12" fill="url(#brandGrad)" />
+            <circle cx="17" cy="15" r="5" stroke="white" stroke-width="2.2" />
+            <path d="M9.5 29.5C9.5 24.8 12.8 22 17 22C21.2 22 24.5 24.8 24.5 29.5" stroke="white" stroke-width="2.2" stroke-linecap="round" />
+            <path d="M28 13V27M32 16V24M24 18V22" stroke="#38BDF8" stroke-width="2.4" stroke-linecap="round" />
+            <defs>
+              <linearGradient id="brandGrad" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#2563EB" />
+                <stop offset="1" stop-color="#4F46E5" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name" data-i18n="brandName">نُطق ستوديو</span>
+          <span class="brand-tag" data-i18n="brandTag">استوديو الفيديو الناطق المحلي</span>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="local-pill">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span data-i18n="localBadge">معالجة محلية 100%</span>
+        </div>
+        <div class="ui-lang-switch" role="group" aria-label="Interface Language">
+          <button type="button" class="ui-lang-btn active" id="ui-lang-ar" data-ui-lang="ar">العربية</button>
+          <button type="button" class="ui-lang-btn" id="ui-lang-en" data-ui-lang="en">English</button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Hero Header -->
+    <header class="hero-header">
+      <div class="hero-content">
+        <div class="badge-pill">
+          <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+          </svg>
+          <span data-i18n="heroBadge">معالجة محلية بالكامل • حماية الخصوصية</span>
+        </div>
+        <h1 data-i18n="heroTitle">نظام توليد فيديو ناطق من صورة وعينة صوتية</h1>
+        <p class="subtitle" data-i18n="heroSubtitle">
+          حوّل صورة شخصية وعينة صوتية قصيرة إلى مقطع فيديو ناطق بالعربية أو الإنجليزية مع مزامنة دقيقة لحركة الشفاه.
+        </p>
+      </div>
+      <div class="privacy-banner" role="note">
+        <svg class="icon-sm privacy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+          <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+        </svg>
+        <div>
+          <strong data-i18n="privacyTitle">تنبيه الخصوصية والمعالجة:</strong>
+          <span data-i18n="privacyBody">
+            تتم جميع خطوات تحليل الوجه واستنساخ الصوت ومزامنة الشفاه محليًا على هذا الجهاز دون إرسال الصور أو التسجيلات إلى أي خادم خارجي.
+            تُحفظ الصورة والعينة مؤقتًا خلال جلستك فقط لتسهيل إعادة التوليد، وتُحذف ملفات المعالجة المؤقتة تلقائيًا عند إنهاء الجلسة.
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Workflow Readiness Stepper -->
+    <div class="workflow-stepper" aria-label="تقدم الخطوات">
+      <div class="stepper-item active" id="stepper-1">
+        <span class="stepper-dot">1</span>
+        <span class="stepper-label" data-i18n="stepper1">الصورة</span>
+      </div>
+      <div class="stepper-line" aria-hidden="true"></div>
+      <div class="stepper-item" id="stepper-2">
+        <span class="stepper-dot">2</span>
+        <span class="stepper-label" data-i18n="stepper2">الصوت</span>
+      </div>
+      <div class="stepper-line" aria-hidden="true"></div>
+      <div class="stepper-item" id="stepper-3">
+        <span class="stepper-dot">3</span>
+        <span class="stepper-label" data-i18n="stepper3">النص</span>
+      </div>
+      <div class="stepper-line" aria-hidden="true"></div>
+      <div class="stepper-item" id="stepper-4">
+        <span class="stepper-dot">4</span>
+        <span class="stepper-label" data-i18n="stepper4">التوليد</span>
+      </div>
+    </div>
+
+    <main class="steps-grid">
+      <!-- الخطوة 1: اختر الصورة -->
+      <section class="step-card" id="step-1">
+        <div class="step-header">
+          <span class="step-num">1</span>
+          <div class="step-title-group">
+            <h2 data-i18n="step1Title">اختر الصورة</h2>
+            <p class="step-desc" data-i18n="step1Desc">اختر صورة وجه أمامي واضح لشخص واحد من معرض جهازك.</p>
+          </div>
+          <span class="status-chip status-pending" id="image-status-chip">بانتظار الصورة</span>
+        </div>
+
+        <div class="step-body">
+          <div class="upload-zone" id="image-drop-zone">
+            <input type="file" id="image-input" accept="image/jpeg,image/png,image/webp,image/bmp" hidden />
+            <div class="upload-icon-circle" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="3" y="3" width="18" height="18" rx="3" />
+                <circle cx="8.5" cy="8.5" r="1.5" />
+                <path d="M21 15l-5-5L5 21" />
+              </svg>
+            </div>
+            <div class="upload-actions">
+              <button type="button" class="btn btn-secondary" id="pick-image-btn" data-i18n="pickImageBtn">اختر صورة من الجهاز</button>
+              <span class="hint-text" data-i18n="imageDropHint">أو اسحب الصورة وأفلتها هنا (JPG, PNG, WebP)</span>
+            </div>
+          </div>
+
+          <div class="sub-option-row">
+            <label for="framing-mode-select" data-i18n="framingLabel">ملاءمة وتأطير الصورة للفيديو:</label>
+            <select id="framing-mode-select">
+              <option value="smart_portrait" selected data-i18n="framingSmartPortrait">بورتريه احترافي (4:5) — موصى به</option>
+              <option value="square" data-i18n="framingSquare">مربع متوازن (1:1)</option>
+              <option value="vertical" data-i18n="framingVertical">عمودي للجوال (9:16)</option>
+              <option value="landscape" data-i18n="framingLandscape">أفقي سينمائي (16:9)</option>
+              <option value="original" data-i18n="framingOriginal">أبعاد الصورة الأصلية</option>
+            </select>
+          </div>
+
+          <div class="preview-container hidden" id="image-preview-wrap">
+            <div class="studio-frame-box">
+              <img id="image-preview-img" alt="معاينة الصورة المؤطرة" />
+            </div>
+            <div class="preview-actions-row">
+              <button type="button" class="btn btn-ghost btn-sm" id="replace-image-btn" data-i18n="replaceImageBtn">تغيير الصورة</button>
+              <span class="hint-text meta-pill" id="image-preview-meta"></span>
+            </div>
+          </div>
+
+          <div class="feedback-box hidden" id="image-feedback"></div>
+        </div>
+      </section>
+
+      <!-- الخطوة 2: أضف عينة الصوت -->
+      <section class="step-card" id="step-2">
+        <div class="step-header">
+          <span class="step-num">2</span>
+          <div class="step-title-group">
+            <h2 data-i18n="step2Title">أضف عينة الصوت</h2>
+            <p class="step-desc" data-i18n="step2Desc">ارفع تسجيلًا صوتيًا مرجعيًا أو سجّل مباشرة من الميكروفون لاستخلاص خصائص صوت المتحدث.</p>
+          </div>
+          <span class="status-chip status-pending" id="audio-status-chip">بانتظار الصوت</span>
+        </div>
+
+        <div class="step-body">
+          <div class="info-note" id="audio-duration-note">
+            <strong data-i18n="audioNoteTitle">المدة المناسبة للنموذج:</strong>
+            <span data-i18n="audioNoteBody">
+              يُنصح بعينة واضحة مدتها <strong>6 إلى 15 ثانية</strong>
+              (الحد الأدنى 2.5 ثانية؛ يستخدم نموذج Chatterbox أول 6–10 ثوانٍ لاستخلاص بصمة الصوت).
+            </span>
+          </div>
+
+          <div class="audio-controls-row">
+            <input type="file" id="audio-input" accept="audio/*,.wav,.mp3,.m4a,.ogg,.webm,.flac" hidden />
+            <button type="button" class="btn btn-secondary" id="pick-audio-btn">
+              <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+              <span data-i18n="pickAudioBtn">رفع تسجيل صوتي</span>
+            </button>
+            <button type="button" class="btn btn-outline" id="record-btn">
+              <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                <line x1="12" y1="19" x2="12" y2="23" />
+                <line x1="8" y1="23" x2="16" y2="23" />
+              </svg>
+              <span id="record-btn-label" data-i18n="recordBtn">تسجيل من الميكروفون</span>
+            </button>
+            <span class="record-timer hidden" id="record-timer">00:00</span>
+          </div>
+
+          <div class="audio-player-wrap hidden" id="audio-player-wrap">
+            <audio id="audio-preview-player" controls></audio>
+            <button type="button" class="btn btn-ghost btn-sm" id="replace-audio-btn" data-i18n="replaceAudioBtn">استبدال العينة</button>
+          </div>
+
+          <div class="sub-option-row">
+            <label for="sample-lang-select" data-i18n="sampleLangLabel">لغة العينة المرجعية (اختياري لتحسين التبديل بين اللغات):</label>
+            <select id="sample-lang-select">
+              <option value="auto" data-i18n="sampleLangAuto">تحديد تلقائي</option>
+              <option value="ar" data-i18n="sampleLangAr">العربية</option>
+              <option value="en" data-i18n="sampleLangEn">الإنجليزية</option>
+            </select>
+          </div>
+
+          <div class="feedback-box hidden" id="audio-feedback"></div>
+        </div>
+      </section>
+
+      <!-- الخطوة 3: اكتب النص -->
+      <section class="step-card step-card-wide" id="step-3">
+        <div class="step-header">
+          <span class="step-num">3</span>
+          <div class="step-title-group">
+            <h2 data-i18n="step3Title">اكتب النص</h2>
+            <p class="step-desc" data-i18n="step3Desc">اكتب الجملة المطلوبة بالعربية أو الإنجليزية، وسيتم اكتشاف اللغة وتعديل اتجاه الكتابة تلقائيًا.</p>
+          </div>
+          <span class="status-chip status-neutral" id="lang-status-chip">اللغة: العربية</span>
+        </div>
+
+        <div class="step-body">
+          <div class="lang-toolbar">
+            <div class="lang-pills" role="group" aria-label="اختيار لغة النص">
+              <button type="button" class="lang-pill active" data-lang="ar" id="lang-btn-ar">العربية (ar)</button>
+              <button type="button" class="lang-pill" data-lang="en" id="lang-btn-en">English (en)</button>
+            </div>
+            <span class="detect-badge" id="detect-mode-badge">تم الاكتشاف تلقائيًا</span>
+          </div>
+
+          <textarea
+            id="script-input"
+            rows="4"
+            dir="rtl"
+            maxlength="800"
+            placeholder="مثال: مرحبًا بكم، نبدأ اليوم تجربة جديدة."
+          ></textarea>
+
+          <div class="text-meta-row">
+            <span id="char-counter">0 / 800 حرف</span>
+            <div class="sample-phrases">
+              <span data-i18n="quickSamplesLabel">أمثلة سريعة:</span>
+              <button type="button" class="link-btn" id="sample-ar-btn" data-i18n="sampleArBtn">نص عربي</button>
+              <button type="button" class="link-btn" id="sample-en-btn" data-i18n="sampleEnBtn">نص إنجليزي</button>
+            </div>
+          </div>
+
+          <details class="model-langs-details">
+            <summary>
+              <span data-i18n="additionalLangsSummaryPrefix">عرض اللغات الإضافية المدعومة فعليًا في نموذج الصوت (</span><span id="total-langs-count">...</span><span data-i18n="additionalLangsSummarySuffix"> لغة)</span>
+            </summary>
+            <p class="model-langs-note">
+              <span data-i18n="additionalLangsNoteBefore">يدعم هذا الإصدار الأول <strong>العربية</strong> و<strong>الإنجليزية</strong> في التوليد، بينما يدعم نموذج الصوت الأساسي (</span><span id="tts-model-name">Chatterbox Multilingual TTS</span><span data-i18n="additionalLangsNoteAfter">) اللغات الإضافية التالية:</span>
+            </p>
+            <div class="model-langs-grid" id="additional-langs-grid"></div>
+          </details>
+        </div>
+      </section>
+
+      <!-- الخطوة 4: أنشئ الفيديو -->
+      <section class="step-card step-card-wide" id="step-4">
+        <div class="step-header">
+          <span class="step-num">4</span>
+          <div class="step-title-group">
+            <h2 data-i18n="step4Title">أنشئ الفيديو</h2>
+            <p class="step-desc" data-i18n="step4Desc">راجع الموافقة ثم اضغط على «إنشاء الفيديو» لتوليد الصوت ومزامنة الشفاه وتصدير MP4.</p>
+          </div>
+          <span class="status-chip status-pending" id="video-status-chip">جاهز عند اكتمال الخطوات</span>
+        </div>
+
+        <div class="step-body">
+          <label class="consent-box motion-box">
+            <input type="checkbox" id="natural-motion-checkbox" checked />
+            <span>
+              <strong data-i18n="motionTitle">حركة حيوية طبيعية مع الكلام</strong>
+              <span class="hint-text" data-i18n="motionHint"> — إضافة رمش عين طبيعي وإيماءات رأس خفيفة متناغمة مع نبرة الصوت (قم بإلغائه لثبات الرأس والخلفية تمامًا).</span>
+            </span>
+          </label>
+
+          <label class="consent-box">
+            <input type="checkbox" id="consent-checkbox" />
+            <span data-i18n="consentText">
+              أؤكد امتلاكي الإذن لاستخدام <strong>الصورة والعينة الصوتية معًا</strong>، وأعلم أن الفيديو الناتج سيحمل وسمًا مرئيًا صغيرًا يوضّح أنه مولّد بالذكاء الاصطناعي.
+            </span>
+          </label>
+
+          <div class="generate-actions">
+            <button type="button" class="btn btn-primary btn-lg" id="generate-btn" disabled>إنشاء الفيديو</button>
+            <button type="button" class="btn btn-danger-outline" id="end-session-btn" data-i18n="endSessionBtn">إنهاء الجلسة وحذف الملفات المؤقتة</button>
+          </div>
+
+          <div class="progress-wrap hidden" id="progress-wrap">
+            <div class="progress-header">
+              <span id="progress-stage">جارٍ التجهيز...</span>
+              <span id="progress-percent">0%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="feedback-box hidden" id="generate-feedback"></div>
+
+          <div class="video-result-wrap hidden" id="video-result-wrap">
+            <div class="result-header">
+              <h3 data-i18n="resultTitle">الفيديو الناتج</h3>
+              <div class="result-meta" id="result-meta"></div>
+            </div>
+            <div class="video-stage">
+              <video id="result-video" controls playsinline></video>
+            </div>
+            <div class="result-actions">
+              <a class="btn btn-primary" id="download-mp4-btn" download="talking_video.mp4" data-i18n="downloadBtn">تنزيل بصيغة MP4</a>
+              <button type="button" class="btn btn-secondary" id="edit-text-regen-btn" data-i18n="editRegenBtn">تعديل النص وإعادة التوليد</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <span id="runtime-hw-info">جاري فحص بيئة التشغيل...</span>
+    </footer>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
