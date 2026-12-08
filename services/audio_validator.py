@@ -73,8 +73,7 @@ def convert_audio_to_wav(input_path: Path, output_wav_path: Path, sample_rate: i
     ]
     proc = subprocess.run(
         cmd,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
+        capture_output=True,
         text=True,
         timeout=60,
     )

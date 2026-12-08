@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use DeepSync Studio in your research or project, please cite it using the metadata below."
 title: "DeepSync Studio: Local Bilingual Deepfake Talking-Head & Voice-Cloning System"
-version: "1.0.0"
+version: "1.1.0"
 date-released: "2026-12-08"
 license: "MIT"
 repository-code: "https://github.com/saddamalsalfi/DeepSync_Studio"

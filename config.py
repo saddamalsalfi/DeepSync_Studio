@@ -5,6 +5,10 @@ from __future__ import annotations
 import os
 import tempfile
 from pathlib import Path
+from typing import TypedDict
+
+APP_VERSION = "1.1.0"
+__version__ = APP_VERSION
 
 # Disable hf-xet by default on Windows environments where CAS/Xet stalls.
 os.environ.setdefault("HF_HUB_DISABLE_XET", "1")
@@ -46,8 +50,17 @@ WAV2LIP_HF_REPO = "bluefoxcreation/Wav2lip-Onnx"
 WAV2LIP_FILENAME = "wav2lip_gan.onnx"
 WAV2LIP_MODEL_PATH = MODELS_CACHE_DIR / WAV2LIP_FILENAME
 
+class FramingPreset(TypedDict):
+    """Structured definition of a studio framing preset."""
+
+    size: tuple[int, int] | None
+    label_ar: str
+    eye_y_ratio: float
+    face_h_ratio: float
+
+
 # Professional video framing presets (width, height) — None keeps original proportions
-FRAMING_PRESETS = {
+FRAMING_PRESETS: dict[str, FramingPreset] = {
     "smart_portrait": {"size": (720, 896), "label_ar": "بورتريه احترافي (4:5) — موصى به", "eye_y_ratio": 0.36, "face_h_ratio": 0.34},
     "square": {"size": (768, 768), "label_ar": "مربع متوازن (1:1)", "eye_y_ratio": 0.37, "face_h_ratio": 0.36},
     "vertical": {"size": (720, 1280), "label_ar": "عمودي للجوال (9:16)", "eye_y_ratio": 0.34, "face_h_ratio": 0.28},
@@ -73,6 +86,12 @@ FACE_MIN_BLUR_LAPLACIAN = 25.0
 # Video generation settings
 TARGET_FPS = 25.0
 MAX_TEXT_LENGTH = 800
+# Limit simultaneous heavy generation jobs (models already serialize on internal locks).
+MAX_CONCURRENT_JOBS = int(os.getenv("TALKFACE_MAX_CONCURRENT_JOBS", "1"))
+# Optional API key protecting the /api/* surface when exposed beyond localhost (empty = no auth).
+API_KEY = os.getenv("TALKFACE_API_KEY", "").strip()
+# Per-client request rate limit (requests/minute) for /api/* endpoints; 0 disables.
+RATE_LIMIT_PER_MINUTE = int(os.getenv("TALKFACE_RATE_LIMIT_PER_MINUTE", "300"))
 SESSION_TTL_SECONDS = 3600  # 1 hour automatic stale-session cleanup
 
 # Primary v1 languages supported in the UI selector

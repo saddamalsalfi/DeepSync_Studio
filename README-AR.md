@@ -2,7 +2,7 @@
 
 > **اللغة:** العربية | [English (README.md)](./README.md)
 
-![الإصدار](https://img.shields.io/badge/version-1.0.0-blue)
+![الإصدار](https://img.shields.io/badge/version-1.1.0-blue)
 ![Python](https://img.shields.io/badge/python-3.10%20--%203.12-3776AB)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.115%2B-009688)
 ![الترخيص](https://img.shields.io/badge/license-MIT-green)
@@ -92,22 +92,31 @@ flowchart LR
 
 ```text
 Projects/
-├── .github/workflows/ci.yml        # اختبارات تلقائية للـ API والوحدات على GitHub Actions
+├── .github/
+│   ├── ISSUE_TEMPLATE/              # نماذج الإبلاغ عن الأخطاء وطلبات الميزات
+│   ├── workflows/ci.yml             # CI: فحص الجودة واختبارات pytest مع التغطية
+│   ├── dependabot.yml               # تحديث الاعتماديات تلقائيًا
+│   └── PULL_REQUEST_TEMPLATE.md
 ├── Models/                         # أوزان النماذج المحلية (مستبعدة في .gitignore)
 ├── services/                       # وحدات التحقق والصوت ومزامنة الشفاه
 ├── static/                         # الواجهة الأمامية ثنائية اللغة (index.html, styles.css, app.js)
 ├── tests/                          # اختبارات الوحدات والدخان والقبول الكامل
+│   └── conftest.py                 # إعداد مسارات pytest
 ├── .env.example                    # نموذج متغيرات البيئة
 ├── .gitattributes                  # توحيد نهايات الأسطر
 ├── .gitignore                      # استبعاد الملفات المؤقتة والأوزان
-├── app.py                          # خادم FastAPI وإدارة الجلسات والمهام (v1.0.0)
+├── .python-version                 # تثبيت نسخة Python لـ uv
+├── app.py                          # خادم FastAPI وإدارة الجلسات والمهام
 ├── CHANGELOG.md                    # سجل التغييرات
+├── CODE_OF_CONDUCT.md              # ميثاق السلوك
 ├── config.py                       # الإعدادات والمسارات والحدود
 ├── CONTRIBUTING.md                 # دليل المساهمة
 ├── LICENSE                         # رخصة MIT
+├── pyproject.toml                  # بيانات المشروع والإصدار وإعدادات الأدوات
 ├── README.md                       # التوثيق الإنجليزي
 ├── README-AR.md                    # التوثيق العربي
-├── requirements.txt                # اعتماديات بايثون
+├── requirements.txt                # اعتماديات التشغيل
+├── requirements-dev.txt            # أدوات التطوير والاختبار
 └── SECURITY.md                     # سياسة الخصوصية والإبلاغ الأمني
 ```
 
@@ -163,6 +172,9 @@ uvicorn app:app --host 127.0.0.1 --port 8000
 | `TALKFACE_SESSIONS_DIR` | `<temp>/talkface_sessions` | مسار ملفات الجلسات المؤقتة |
 | `HF_HUB_DISABLE_XET` | `1` | تعطيل نقل Xet في Hugging Face على ويندوز لتفادي تعليق التنزيل |
 | `HF_TOKEN` | *(غير محدد)* | رمز اختياري لتنزيل النماذج من Hugging Face |
+| `TALKFACE_MAX_CONCURRENT_JOBS` | `1` | الحد الأقصى لمهام التوليد المتزامنة (يُرجع `429` عند انشغال المعالجة) |
+| `TALKFACE_API_KEY` | *(غير محدد)* | مفتاح API اختياري لحماية `/api/*`؛ تركه فارغًا يعطّل المصادقة |
+| `TALKFACE_RATE_LIMIT_PER_MINUTE` | `300` | حد الطلبات لكل عميل في الدقيقة على `/api/*` (`0` يعطّلها) |
 
 ---
 
@@ -171,28 +183,54 @@ uvicorn app:app --host 127.0.0.1 --port 8000
 | المسار والطريقة | المدخلات | الاستجابة الناجحة | رموز الخطأ |
 |---|---|---|---|
 | `GET /` | — | `200 OK` (`text/html`) | — |
+| `GET /health` | — | `200 OK` `{"status": "ok", "version": "..."}` | — |
+| `GET /ready` | — | `200 OK` جاهزية، أو `503` إذا كانت الأوزان ناقصة | `503` |
 | `GET /api/capabilities` | — | `200 OK` JSON (النموذج، الجهاز، اللغات، أنماط التأطير) | — |
 | `POST /api/session` | — | `200 OK` `{"session_id": "..."}` | — |
-| `POST /api/session/{session_id}/image` | Multipart `file`, `framing_mode` | `200 OK` نتيجة الفحص و`preview_url` | `400`, `404` |
+| `POST /api/session/{session_id}/image` | Multipart `file`, `framing_mode` | `200 OK` نتيجة الفحص و`preview_url` | `400`, `404`, `413` |
 | `POST /api/session/{session_id}/reframe` | JSON `{"framing_mode": "..."}` | `200 OK` رابط المعاينة المحدّث | `400`, `404` |
 | `GET /api/session/{session_id}/image-preview` | — | `200 OK` (`image/png`) | `404` |
-| `POST /api/session/{session_id}/audio` | Multipart `file` | `200 OK` جودة الصوت ومدته | `400`, `404` |
+| `POST /api/session/{session_id}/audio` | Multipart `file` | `200 OK` جودة الصوت ومدته | `400`, `404`, `413` |
 | `GET /api/session/{session_id}/audio-preview` | — | `200 OK` (`audio/wav`) | `404` |
 | `POST /api/detect-language` | JSON `{"text": "..."}` | `200 OK` اللغة والاتجاه | `422` |
-| `POST /api/session/{session_id}/generate` | JSON `text`, `language`, `consent_confirmed`, `sample_language`, `natural_motion` | `200 OK` `{"job_id": "...", "status": "queued"}` | `400`, `404` |
+| `POST /api/session/{session_id}/generate` | JSON `text`, `language`, `consent_confirmed`, `sample_language`, `natural_motion` | `200 OK` `{"job_id": "...", "status": "queued"}` | `400`, `404`, `429` |
 | `GET /api/jobs/{job_id}` | — | `200 OK` الحالة والتقدم و`video_url` | `404` |
 | `GET /api/jobs/{job_id}/video` | اختياري `?download=1` | `200 OK` (`video/mp4`) | `404` |
+| `POST /api/jobs/{job_id}/cancel` | — | `200 OK` طلب/حالة الإلغاء | `404` |
 | `POST /api/session/{session_id}/cleanup` | — | `200 OK` `{"cleaned": true}` | — |
 
 ---
 
 ## الاختبارات
 
+### الفحص وفحص الأنواع واختبارات الوحدات
+
+```powershell
+# تثبيت اعتماديات التشغيل والتطوير
+pip install -r requirements.txt -r requirements-dev.txt
+
+# الفحص وفحص الأنواع
+ruff check .
+mypy app.py config.py services
+
+# اختبارات الوحدات والـ API (pytest مع التغطية)
+python -m pytest tests/test_api_and_modules.py -v --cov=config --cov=services --cov=app --cov-report=term-missing
+```
+
+كما يمكن تشغيل الاختبار نفسه كسكربت مباشر:
+
 ```powershell
 python tests/test_api_and_modules.py
+```
+
+### اختبارات الدخان والقبول الكامل
+
+```powershell
 python tests/test_lipsync_smoke.py
 python tests/test_acceptance_e2e.py
 ```
+
+> **ملاحظة:** يتطلب `test_lipsync_smoke.py` و`test_acceptance_e2e.py` وجود النماذج في `Models/` وملفات وسائط اختبار محلية. أما `test_api_and_modules.py` فيعمل ذاتيًا دون وسائط خارجية.
 
 ---
 
@@ -214,7 +252,7 @@ python tests/test_acceptance_e2e.py
 
 ## معلومات الإصدار
 
-- **الإصدار الحالي:** `1.0.0` (معرّف في `app.py`)
+- **الإصدار الحالي:** `1.1.0` (معرّف في `config.py` عبر `APP_VERSION`)
 - **سجل التغييرات:** راجع [CHANGELOG.md](./CHANGELOG.md)
 - **الاستشهاد المرجعي (Citation):** راجع [CITATION.cff](./CITATION.cff)
 

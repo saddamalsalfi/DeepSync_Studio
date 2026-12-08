@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>نُطق ستوديو | نظام توليد فيديو ناطق بالذكاء الاصطناعي</title>
+  <title>DeepSync Studio | نظام توليد فيديو ناطق بالذكاء الاصطناعي</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -35,7 +35,7 @@
           </svg>
         </div>
         <div class="brand-text">
-          <span class="brand-name" data-i18n="brandName">نُطق ستوديو</span>
+          <span class="brand-name" data-i18n="brandName">DeepSync Studio</span>
           <span class="brand-tag" data-i18n="brandTag">استوديو الفيديو الناطق المحلي</span>
         </div>
       </div>
@@ -113,7 +113,7 @@
             <h2 data-i18n="step1Title">اختر الصورة</h2>
             <p class="step-desc" data-i18n="step1Desc">اختر صورة وجه أمامي واضح لشخص واحد من معرض جهازك.</p>
           </div>
-          <span class="status-chip status-pending" id="image-status-chip">بانتظار الصورة</span>
+          <span class="status-chip status-pending" id="image-status-chip" role="status">بانتظار الصورة</span>
         </div>
 
         <div class="step-body">
@@ -153,7 +153,7 @@
             </div>
           </div>
 
-          <div class="feedback-box hidden" id="image-feedback"></div>
+          <div class="feedback-box hidden" id="image-feedback" role="status" aria-live="polite"></div>
         </div>
       </section>
 
@@ -165,7 +165,7 @@
             <h2 data-i18n="step2Title">أضف عينة الصوت</h2>
             <p class="step-desc" data-i18n="step2Desc">ارفع تسجيلًا صوتيًا مرجعيًا أو سجّل مباشرة من الميكروفون لاستخلاص خصائص صوت المتحدث.</p>
           </div>
-          <span class="status-chip status-pending" id="audio-status-chip">بانتظار الصوت</span>
+          <span class="status-chip status-pending" id="audio-status-chip" role="status">بانتظار الصوت</span>
         </div>
 
         <div class="step-body">
@@ -213,7 +213,7 @@
             </select>
           </div>
 
-          <div class="feedback-box hidden" id="audio-feedback"></div>
+          <div class="feedback-box hidden" id="audio-feedback" role="status" aria-live="polite"></div>
         </div>
       </section>
 
@@ -225,7 +225,7 @@
             <h2 data-i18n="step3Title">اكتب النص</h2>
             <p class="step-desc" data-i18n="step3Desc">اكتب الجملة المطلوبة بالعربية أو الإنجليزية، وسيتم اكتشاف اللغة وتعديل اتجاه الكتابة تلقائيًا.</p>
           </div>
-          <span class="status-chip status-neutral" id="lang-status-chip">اللغة: العربية</span>
+          <span class="status-chip status-neutral" id="lang-status-chip" role="status">اللغة: العربية</span>
         </div>
 
         <div class="step-body">
@@ -239,6 +239,7 @@
 
           <textarea
             id="script-input"
+            aria-label="النص المطلوب للفيديو"
             rows="4"
             dir="rtl"
             maxlength="800"
@@ -274,7 +275,7 @@
             <h2 data-i18n="step4Title">أنشئ الفيديو</h2>
             <p class="step-desc" data-i18n="step4Desc">راجع الموافقة ثم اضغط على «إنشاء الفيديو» لتوليد الصوت ومزامنة الشفاه وتصدير MP4.</p>
           </div>
-          <span class="status-chip status-pending" id="video-status-chip">جاهز عند اكتمال الخطوات</span>
+          <span class="status-chip status-pending" id="video-status-chip" role="status">جاهز عند اكتمال الخطوات</span>
         </div>
 
         <div class="step-body">
@@ -298,7 +299,7 @@
             <button type="button" class="btn btn-danger-outline" id="end-session-btn" data-i18n="endSessionBtn">إنهاء الجلسة وحذف الملفات المؤقتة</button>
           </div>
 
-          <div class="progress-wrap hidden" id="progress-wrap">
+          <div class="progress-wrap hidden" id="progress-wrap" role="status" aria-live="polite">
             <div class="progress-header">
               <span id="progress-stage">جارٍ التجهيز...</span>
               <span id="progress-percent">0%</span>
@@ -308,7 +309,7 @@
             </div>
           </div>
 
-          <div class="feedback-box hidden" id="generate-feedback"></div>
+          <div class="feedback-box hidden" id="generate-feedback" role="status" aria-live="polite"></div>
 
           <div class="video-result-wrap hidden" id="video-result-wrap">
             <div class="result-header">
@@ -328,7 +329,7 @@
     </main>
 
     <footer class="app-footer">
-      <span id="runtime-hw-info">جاري فحص بيئة التشغيل...</span>
+      <span id="runtime-hw-info" role="status" aria-live="polite">جاري فحص بيئة التشغيل...</span>
     </footer>
   </div>
 

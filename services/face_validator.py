@@ -133,17 +133,17 @@ def _get_detectors():
 
 def load_oriented_rgb_image(image_path: Path, max_dim: int = 1600) -> np.ndarray:
     """Load an image respecting EXIF orientation and return RGB uint8 array."""
-    with Image.open(image_path) as pil_img:
-        pil_img = ImageOps.exif_transpose(pil_img)
-        if pil_img.mode != "RGB":
-            pil_img = pil_img.convert("RGB")
-        w, h = pil_img.size
+    with Image.open(image_path) as fp:
+        img: Image.Image = ImageOps.exif_transpose(fp)
+        if img.mode != "RGB":
+            img = img.convert("RGB")
+        w, h = img.size
         if max(w, h) > max_dim:
             scale = max_dim / float(max(w, h))
             new_w = max(2, int(round(w * scale)) // 2 * 2)
             new_h = max(2, int(round(h * scale)) // 2 * 2)
-            pil_img = pil_img.resize((new_w, new_h), Image.Resampling.LANCZOS)
-        return np.array(pil_img, dtype=np.uint8)
+            img = img.resize((new_w, new_h), Image.Resampling.LANCZOS)
+        return np.array(img, dtype=np.uint8)
 
 
 def _detect_faces_and_landmarks(rgb: np.ndarray) -> tuple[np.ndarray | None, np.ndarray | None, float]:

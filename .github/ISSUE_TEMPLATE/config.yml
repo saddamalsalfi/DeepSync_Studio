@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/saddamalsalfi/DeepSync_Studio/security/advisories/new
+    about: Please report security issues privately here.
+  - name: Questions & discussions
+    url: https://github.com/saddamalsalfi/DeepSync_Studio/discussions
+    about: Ask questions or start a discussion.

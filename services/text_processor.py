@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 import unicodedata
 from dataclasses import dataclass
+
 from num2words import num2words
 
 _ARABIC_CHAR_RE = re.compile(r"[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]")
@@ -77,10 +78,7 @@ def normalize_text_for_tts(text: str, language_id: str) -> str:
     cleaned = _NUMBER_RE.sub(lambda m: _number_match_to_words(m, lang), cleaned)
 
     # Normalize Arabic comma/semicolon/question mark for natural pauses
-    if lang == "ar":
-        cleaned = cleaned.replace("،", ", ").replace("؛", "; ").replace("؟", "? ")
-    else:
-        cleaned = cleaned.replace("،", ", ").replace("؛", "; ").replace("؟", "? ")
+    cleaned = cleaned.replace("،", ", ").replace("؛", "; ").replace("؟", "? ")
 
     # Collapse whitespace
     cleaned = re.sub(r"\s+", " ", cleaned).strip()

@@ -1,8 +1,8 @@
 (() => {
   const I18N = {
     ar: {
-      pageTitle: "نُطق ستوديو | نظام توليد فيديو ناطق بالذكاء الاصطناعي",
-      brandName: "نُطق ستوديو",
+      pageTitle: "DeepSync Studio | نظام توليد فيديو ناطق بالذكاء الاصطناعي",
+      brandName: "DeepSync Studio",
       brandTag: "استوديو الفيديو الناطق المحلي",
       localBadge: "معالجة محلية 100%",
       heroBadge: "معالجة محلية بالكامل • حماية الخصوصية",
@@ -104,8 +104,8 @@
       hwFallback: "وضع التشغيل المحلي نشط.",
     },
     en: {
-      pageTitle: "Nutq Studio | AI Talking Video Generator",
-      brandName: "Nutq Studio",
+      pageTitle: "DeepSync Studio | AI Talking Video Generator",
+      brandName: "DeepSync Studio",
       brandTag: "Local Talking-Head AI Studio",
       localBadge: "100% Local Processing",
       heroBadge: "Fully Local Processing • Privacy First",

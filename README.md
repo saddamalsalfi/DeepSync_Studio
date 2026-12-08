@@ -2,7 +2,7 @@
 
 > **Language:** English | [العربية (README-AR.md)](./README-AR.md)
 
-![Version](https://img.shields.io/badge/version-1.0.0-blue)
+![Version](https://img.shields.io/badge/version-1.1.0-blue)
 ![Python](https://img.shields.io/badge/python-3.10%20--%203.12-3776AB)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.115%2B-009688)
 ![License](https://img.shields.io/badge/license-MIT-green)
@@ -94,8 +94,10 @@ flowchart LR
 ```text
 Projects/
 ├── .github/
-│   └── workflows/
-│       └── ci.yml                  # Automated API & module tests on push/PR
+│   ├── ISSUE_TEMPLATE/              # Bug & feature issue forms
+│   ├── workflows/ci.yml             # CI: lint, type check, and pytest with coverage
+│   ├── dependabot.yml               # Automated dependency updates
+│   └── PULL_REQUEST_TEMPLATE.md
 ├── Models/                         # Local AI weights (gitignored; auto-downloaded if missing)
 │   ├── face_detection_yunet_2023mar.onnx
 │   ├── face_landmarks.onnx
@@ -106,6 +108,7 @@ Projects/
 │   ├── audio_validator.py          # FFmpeg decoding, silence/SNR/clipping checks, WAV prep
 │   ├── face_validator.py           # YuNet detection, 478-landmark mouth check, framing
 │   ├── lipsync_engine.py           # Wav2Lip-GAN ONNX inference, motion, watermark, MP4 export
+│   ├── state_store.py              # Thread-safe in-memory session & job stores (swappable backend)
 │   ├── text_processor.py           # AR/EN language detection & Arabic text normalization
 │   └── tts_engine.py               # Chatterbox Multilingual TTS wrapper
 ├── static/
@@ -113,20 +116,25 @@ Projects/
 │   ├── index.html                  # Single-page studio interface
 │   └── styles.css                  # Responsive RTL/LTR studio styling
 ├── tests/
+│   ├── conftest.py                 # Pytest path setup
 │   ├── test_acceptance_e2e.py      # End-to-end AR + cross-lingual EN generation test
 │   ├── test_api_and_modules.py     # Unit & FastAPI endpoint tests
 │   └── test_lipsync_smoke.py       # Face validation & Wav2Lip smoke test
 ├── .env.example                    # Environment variable template
 ├── .gitattributes                  # Line-ending normalization
 ├── .gitignore                      # Excludes venvs, caches, Models/, media outputs
-├── app.py                          # FastAPI application & session/job manager (v1.0.0)
+├── .python-version                 # Pinned Python version for uv
+├── app.py                          # FastAPI application & session/job manager
 ├── CHANGELOG.md                    # Release and change history
+├── CODE_OF_CONDUCT.md              # Contributor covenant
 ├── config.py                       # Paths, model repos, framing presets, thresholds
 ├── CONTRIBUTING.md                 # Contribution & testing guide
 ├── LICENSE                         # MIT License
+├── pyproject.toml                  # Project metadata, version, and tooling config
 ├── README.md                       # English documentation
 ├── README-AR.md                    # Arabic documentation
-├── requirements.txt                # Python dependencies
+├── requirements.txt                # Python runtime dependencies
+├── requirements-dev.txt            # Development & testing tooling
 └── SECURITY.md                     # Security & privacy policy
 ```
 
@@ -193,6 +201,9 @@ Copy `.env.example` if you want to customize runtime settings via environment va
 | `TALKFACE_SESSIONS_DIR` | `<temp>/talkface_sessions` | Directory for ephemeral session files |
 | `HF_HUB_DISABLE_XET` | `1` | Disables Hugging Face Xet transport on Windows to prevent download stalls |
 | `HF_TOKEN` | *(unset)* | Optional Hugging Face token for faster/authenticated model downloads |
+| `TALKFACE_MAX_CONCURRENT_JOBS` | `1` | Maximum simultaneous generation jobs (returns `429` when the pipeline is busy) |
+| `TALKFACE_API_KEY` | *(unset)* | Optional API key protecting `/api/*`; empty disables authentication |
+| `TALKFACE_RATE_LIMIT_PER_MINUTE` | `300` | Per-client request rate limit for `/api/*` (`0` disables) |
 
 ---
 
@@ -201,33 +212,50 @@ Copy `.env.example` if you want to customize runtime settings via environment va
 | Method & Endpoint | Request | Success Response | Error Codes |
 |---|---|---|---|
 | `GET /` | — | `200 OK` (`text/html`) | — |
+| `GET /health` | — | `200 OK` `{"status": "ok", "version": "..."}` | — |
+| `GET /ready` | — | `200 OK` readiness, or `503` if model weights are missing | `503` |
 | `GET /api/capabilities` | — | `200 OK` JSON (model, device, languages, framing presets) | — |
 | `POST /api/session` | — | `200 OK` `{"session_id": "..."}` | — |
-| `POST /api/session/{session_id}/image` | Multipart `file`, `framing_mode` | `200 OK` validation & `preview_url` | `400`, `404` |
+| `POST /api/session/{session_id}/image` | Multipart `file`, `framing_mode` | `200 OK` validation & `preview_url` | `400`, `404`, `413` |
 | `POST /api/session/{session_id}/reframe` | JSON `{"framing_mode": "..."}` | `200 OK` updated `preview_url` | `400`, `404` |
 | `GET /api/session/{session_id}/image-preview` | — | `200 OK` (`image/png`) | `404` |
-| `POST /api/session/{session_id}/audio` | Multipart `file` | `200 OK` audio quality & duration | `400`, `404` |
+| `POST /api/session/{session_id}/audio` | Multipart `file` | `200 OK` audio quality & duration | `400`, `404`, `413` |
 | `GET /api/session/{session_id}/audio-preview` | — | `200 OK` (`audio/wav`) | `404` |
 | `POST /api/detect-language` | JSON `{"text": "..."}` | `200 OK` `detected_language`, `dir`, `confidence` | `422` |
-| `POST /api/session/{session_id}/generate` | JSON `text`, `language`, `consent_confirmed`, `sample_language`, `natural_motion` | `200 OK` `{"job_id": "...", "status": "queued"}` | `400`, `404` |
+| `POST /api/session/{session_id}/generate` | JSON `text`, `language`, `consent_confirmed`, `sample_language`, `natural_motion` | `200 OK` `{"job_id": "...", "status": "queued"}` | `400`, `404`, `429` |
 | `GET /api/jobs/{job_id}` | — | `200 OK` status, progress, `video_url` | `404` |
 | `GET /api/jobs/{job_id}/video` | Optional `?download=1` | `200 OK` (`video/mp4`) | `404` |
+| `POST /api/jobs/{job_id}/cancel` | — | `200 OK` cancellation requested/status | `404` |
 | `POST /api/session/{session_id}/cleanup` | — | `200 OK` `{"cleaned": true}` | — |
 
 ---
 
 ## Testing
 
-### Unit, API, and Lip-Sync Smoke Tests
+### Lint, Type Check, and Unit Tests
+
+```powershell
+# Install runtime + dev dependencies
+pip install -r requirements.txt -r requirements-dev.txt
+
+# Lint & type check
+ruff check .
+mypy app.py config.py services
+
+# Unit & API tests (pytest with coverage)
+python -m pytest tests/test_api_and_modules.py -v --cov=config --cov=services --cov=app --cov-report=term-missing
+```
+
+The same test can also be run as a plain script:
 
 ```powershell
 python tests/test_api_and_modules.py
-python tests/test_lipsync_smoke.py
 ```
 
-### End-to-End Acceptance Test (Arabic + Cross-Lingual English)
+### Lip-Sync Smoke & End-to-End Acceptance Tests
 
 ```powershell
+python tests/test_lipsync_smoke.py
 python tests/test_acceptance_e2e.py
 ```
 
@@ -253,7 +281,7 @@ python tests/test_acceptance_e2e.py
 
 ## Version Information
 
-- **Current Version:** `1.0.0` (defined in `app.py`)
+- **Current Version:** `1.1.0` (defined in `config.py` as `APP_VERSION`)
 - **Changelog:** See [CHANGELOG.md](./CHANGELOG.md)
 - **Citation:** See [CITATION.cff](./CITATION.cff)
 

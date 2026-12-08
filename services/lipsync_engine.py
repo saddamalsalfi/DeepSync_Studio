@@ -6,8 +6,8 @@ import math
 import os
 import subprocess
 import threading
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
 
 os.environ.setdefault("HF_HUB_DISABLE_XET", "1")
 
@@ -400,6 +400,10 @@ def _color_match_patch(pred_bgr: np.ndarray, ref_bgr: np.ndarray, mask_hw1: np.n
     return out
 
 
+class JobCancelledError(RuntimeError):
+    """Raised internally when a generation job is cancelled mid-render."""
+
+
 class Wav2LipOnnxEngine:
     """Thread-safe lazy singleton wrapper for ONNX Wav2Lip-GAN lip synchronization."""
 
@@ -442,6 +446,7 @@ class Wav2LipOnnxEngine:
         temp_silent_mp4_path: Path,
         natural_motion: bool = True,
         progress_cb: Callable[[int, str], None] | None = None,
+        cancel_event: threading.Event | None = None,
     ) -> float:
         """
         Animate the portrait (`image_path`) in sync with `audio_16k_path`, mux `audio_24k_path`,
@@ -598,6 +603,8 @@ class Wav2LipOnnxEngine:
 
                 for j in range(cur_b):
                     frame_idx = start + j
+                    if cancel_event is not None and cancel_event.is_set():
+                        raise JobCancelledError("تم إلغاء مهمة التوليد.")
                     gate = float(gates[frame_idx])
 
                     pred_bgr_96 = np.transpose(np.clip(pred_batch[j], 0.0, 1.0) * 255.0, (1, 2, 0)).astype(np.uint8)

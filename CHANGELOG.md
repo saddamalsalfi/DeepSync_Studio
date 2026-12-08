@@ -7,15 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-08
+
 ### Added
+- Engineering tooling (`pyproject.toml`, `requirements-dev.txt`, `.python-version`) with `ruff`, `mypy`, and `pytest` configuration.
+- Extended GitHub Actions CI (lint, informational type check, and `pytest` with coverage) plus `dependabot.yml`, `CODE_OF_CONDUCT.md`, and issue/PR templates.
+- `GET /health` liveness endpoint reporting `status` and `version`.
+- `GET /ready` readiness probe, a job cancellation endpoint (`POST /api/jobs/{job_id}/cancel`), per-request `X-Request-ID` logging, and baseline HTTP security headers.
+- Concurrency limit via `TALKFACE_MAX_CONCURRENT_JOBS` (returns `429` when the pipeline is busy).
+- Optional API-key authentication (`TALKFACE_API_KEY`), per-client rate limiting (`TALKFACE_RATE_LIMIT_PER_MINUTE`), and early-terminating upload size limits (`413`).
+- Swappable `SessionStore`/`JobStore` state abstraction (`services/state_store.py`) and enriched OpenAPI metadata (title, contact, license, and endpoint tags).
+- Studio UI accessibility improvements (`role="status"`, `aria-live="polite"`, and descriptive `aria-label`s).
 - Bilingual English and Arabic UI switcher (`RTL`/`LTR`) with persistent preference and refreshed studio visual identity.
 - Comprehensive English (`README.md`) and Arabic (`README-AR.md`) documentation, `CITATION.cff`, `LICENSE`, `CONTRIBUTING.md`, `SECURITY.md`, `.env.example`, `.gitignore`, `.gitattributes`, and GitHub Actions CI workflow.
 - Local `Models/` directory storage for YuNet, 478-landmark ONNX, Wav2Lip-GAN ONNX, and Chatterbox Multilingual TTS weights.
 
+### Changed
+- Single version source of truth (`config.APP_VERSION`) used by the FastAPI app and `pyproject.toml`.
+- Typed `FRAMING_PRESETS` via a `FramingPreset` `TypedDict` and removed a dead branch in `text_processor.py`.
+
 ### Fixed
 - Guarded Windows `stderr` streams during `Chatterbox` generation and surfaced `FFmpeg` pipe errors to prevent `[Errno 22] Invalid argument` failures.
 
-## [1.0.0]
+## [1.0.0] - 2026-12-07
 
 ### Added
 - FastAPI backend (`app.py`) with ephemeral session lifecycle, async generation jobs, and MP4 streaming/download.

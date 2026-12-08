@@ -36,8 +36,7 @@ def _extract_wav_from_mp4(mp4_path: Path, wav_out: Path) -> np.ndarray:
     subprocess.run(
         [ffmpeg, "-y", "-i", str(mp4_path), "-vn", "-ac", "1", "-ar", "16000", str(wav_out)],
         check=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
+        capture_output=True,
     )
     wav, _ = sf.read(str(wav_out), dtype="float32")
     return wav
