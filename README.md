@@ -158,6 +158,10 @@ Projects/
 
 ### 1. Create a Virtual Environment (Python 3.12) & Install Dependencies
 
+The supported NumPy range is `>=1.26,<2`: the current `chatterbox-tts`
+release requires NumPy 1.x on Python 3.10–3.12. NumPy 2 is not supported
+until that dependency and the complete audio/video pipeline are validated.
+
 Using `uv` (recommended) or `pip`:
 
 ```powershell

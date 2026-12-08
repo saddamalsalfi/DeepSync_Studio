@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Test Python 3.10–3.12 with NumPy 1.26.4 in CI and check installed dependencies.
+- Retain the NumPy 1.x upper bound required by Chatterbox on supported Python versions.
+- Add numerical regression checks for Wav2Lip audio preprocessing.
+
 ## [1.1.0] - 2026-12-08
 
 ### Added
